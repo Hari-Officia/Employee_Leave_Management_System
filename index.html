@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Employee Leave System</title>
+
+  <!-- Social / Open Graph -->
+  <meta name="description" content="Full-stack Employee Leave Tracking System built with Flask, MySQL and a modern animated dashboard UI." />
+  <meta property="og:title" content="Employee Leave Tracking System" />
+  <meta property="og:description" content="Full-stack Employee Leave Tracking System built with Flask, MySQL and a modern animated dashboard UI." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aishwarya-moundekar.github.io/employee-leave-system/" />
+  <meta property="og:image" content="https://aishwarya-moundekar.github.io/employee-leave-system/dashboard.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Employee Leave Tracking System" />
+  <meta name="twitter:description" content="Full-stack Employee Leave Tracking System built with Flask, MySQL and a modern animated dashboard UI." />
+  <meta name="twitter:image" content="https://aishwarya-moundekar.github.io/employee-leave-system/dashboard.png" />
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- External CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 21c6-6 6-12 18-18" stroke="#a5b4fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6.5 16.5c3-3 4-6 7-9" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="title-block">
+        <h1>Employee Leave System</h1>
+        <p>Track employees, leave requests, and approvals in one place.</p>
+      </div>
+      <div class="status-chip">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>API running</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="dashboard">
+      <div class="dash-card" id="cardEmp">
+        <span class="label">Employees</span>
+        <span class="value">0</span>
+      </div>
+      <div class="dash-card" id="cardPend">
+        <span class="label">Pending Leaves</span>
+        <span class="value">0</span>
+      </div>
+      <div class="dash-card" id="cardApp">
+        <span class="label">Approved Leaves</span>
+        <span class="value">0</span>
+      </div>
+      <div class="dash-card" id="cardRej">
+        <span class="label">Rejected Leaves</span>
+        <span class="value">0</span>
+      </div>
+    </div>
+
+    <main>
+      <!-- LEFT COLUMN -->
+      <section>
+        <div class="card">
+          <h3>Add Employee</h3>
+          <p class="card-sub">Create a new employee record with an initial leave balance.</p>
+          <div class="field">
+            <label for="emp_name">Name</label>
+            <input id="emp_name" type="text" placeholder="e.g. Write name here..." />
+          </div>
+          <div class="field">
+            <label for="emp_balance">Total leave balance</label>
+            <input id="emp_balance" type="number" value="20" />
+          </div>
+          <div class="controls">
+            <button id="btnAdd" class="btn"><span class="icon">＋</span>Add Employee</button>
+            <button id="btnRefresh" class="btn secondary">Refresh data</button>
+          </div>
+          <div id="addMsg" class="msg"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <h3>Employees</h3>
+          <p class="card-sub">Current employees and their remaining leave balance.</p>
+          <input id="searchEmp" class="search-input" type="text" placeholder="Search employees by name or ID…" />
+          <div id="employeesArea" class="muted" style="padding-top:4px"><em>Loading…</em></div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <section style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Apply Leave</h3>
+          <p class="card-sub">Submit a new leave request for an employee.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field">
+              <label for="apply_emp">Employee ID</label>
+              <input id="apply_emp" type="number" placeholder="e.g. 1" />
+            </div>
+            <div class="field">
+              <label for="apply_type">Leave Type</label>
+              <input id="apply_type" type="text" placeholder="Casual / Sick / Earned" value="Casual" />
+            </div>
+            <div class="field">
+              <label for="apply_start">Start Date</label>
+              <input id="apply_start" type="date" />
+            </div>
+            <div class="field">
+              <label for="apply_end">End Date</label>
+              <input id="apply_end" type="date" />
+            </div>
+          </div>
+          <div class="controls">
+            <button id="btnApply" class="btn"><span class="icon"></span>Apply Leave</button>
+          </div>
+          <div id="applyMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Leave Requests</h3>
+          <p class="card-sub">Review all leave requests and approve pending ones.</p>
+          <input id="searchLeave" class="search-input" type="text" placeholder="Search by request ID, employee ID, type, status…" />
+          <div id="leavesArea" class="muted" style="padding-top:4px"><em>Loading…</em></div>
+        </div>
+
+        <div class="card">
+          <h3>Monthly Summary</h3>
+          <p class="card-sub">View an employee’s leave activity for a specific month.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+            <div style="flex:0.6">
+              <label>Employee ID</label>
+              <input id="sum_emp" type="number" value="1" />
+            </div>
+            <div style="flex:0.6">
+              <label>Month (1–12)</label>
+              <input id="sum_month" type="number" value="12" min="1" max="12" />
+            </div>
+            <div style="flex:0.8">
+              <label>Year</label>
+              <input id="sum_year" type="number" value="2025" />
+            </div>
+            <div style="flex-basis:100%;margin-top:4px">
+              <button id="btnSummary" class="btn secondary">Show Summary</button>
+            </div>
+          </div>
+          <div id="summaryArea" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Leaves Overview</h3>
+          <p class="card-sub">Quick view of pending, approved, and rejected leaves.</p>
+          <div class="chart-wrapper">
+            <canvas id="statusChart" height="120"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Built with ❤️ • by Aishwarya Moundekar • <span class="logo-text">Employee Leave System</span>
+    </footer>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- External JS -->
+  <script src="script.js"></script>
+</body>
+</html>
